@@ -1,0 +1,33 @@
+name: Tierfotos laden
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - images/ausschliessen.txt
+      - scripts/fetch-images.mjs
+
+permissions:
+  contents: write
+
+concurrency:
+  group: fetch-images
+  cancel-in-progress: false
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node scripts/fetch-images.mjs
+      - name: Fotos committen
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add images
+          git diff --cached --quiet || git commit -m "Tierfotos aktualisiert"
+          git push

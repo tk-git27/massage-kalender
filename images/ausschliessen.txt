@@ -1,0 +1,2 @@
+# Ein Dateiname (z. B. hund-07.jpg) oder ein Commons-Titel pro Zeile.
+# Diese Fotos werden beim nächsten Lauf von "Tierfotos laden" ersetzt.

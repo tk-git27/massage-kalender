@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Massage-Kalender</title>
+<meta name="theme-color" content="#1d4a3a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Massagen">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-512.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="login" class="screen" hidden>
+  <form id="loginForm" class="loginbox">
+    <h1>Hallo, Liebling</h1>
+    <p>Hinter jedem Türchen wartet eine Massage.</p>
+    <label for="lEmail">E-Mail</label>
+    <input id="lEmail" type="email" autocomplete="username" required>
+    <label for="lPw">Passwort</label>
+    <input id="lPw" type="password" autocomplete="current-password" required>
+    <div class="err" id="lErr"></div>
+    <button class="prim">Anmelden</button>
+    <p class="note">Du bleibst auf diesem Gerät angemeldet.</p>
+  </form>
+</div>
+
+<div id="app" hidden>
+  <div class="wrap">
+    <div class="demo" id="demo" hidden>Demo-Modus: Supabase ist noch nicht eingerichtet, Daten bleiben nur in diesem Browser.</div>
+    <div class="top">
+      <div><h1>Dein Massage-Kalender</h1><p id="sub"></p></div>
+      <div class="tbtn"><button class="ghost" id="adminBtn" hidden>Einstellungen</button><button class="ghost" id="logout">Abmelden</button></div>
+    </div>
+
+    <section class="stats" aria-label="Minuten">
+      <div class="stat main"><span>Guthaben</span><div class="big" id="sBal"></div><small id="sHint"></small></div>
+      <div class="stat"><span>Erhalten</span><div class="big" id="sEarn"></div></div>
+      <div class="stat"><span>Eingelöst</span><div class="big" id="sRed"></div></div>
+      <div class="stat act"><button class="prim" id="redBtn">Massage einlösen</button></div>
+    </section>
+
+    <nav class="months" id="months" aria-label="Monat wählen"></nav>
+    <div class="mhead"><h2 id="mTitle"></h2><span id="mInfo"></span></div>
+    <div class="grid" id="grid"></div>
+
+    <section class="hist">
+      <h2>Eingelöste Massagen</h2>
+      <ul id="hist"></ul>
+    </section>
+  </div>
+</div>
+
+<div class="ov" id="doorOv" role="dialog" aria-modal="true" aria-labelledby="dH">
+  <div class="card reveal">
+    <div class="pic" id="dPic"></div>
+    <h2 id="dH"></h2>
+    <p class="plus" id="dMin"></p>
+    <p class="credit" id="dCredit"></p>
+    <div class="row"><button class="prim" data-close>Schön!</button></div>
+  </div>
+</div>
+
+<div class="ov" id="redOv" role="dialog" aria-modal="true" aria-labelledby="redH">
+  <form class="card" id="redForm">
+    <h2 id="redH">Massage einlösen</h2>
+    <label for="rMin">Wie viele Minuten?</label>
+    <div class="chips" id="chips"></div>
+    <input id="rMin" type="number" min="1" step="1" inputmode="numeric" style="margin-top:8px">
+    <label for="rDate">Wann?</label>
+    <input id="rDate" type="date">
+    <label for="rNote">Wofür? (optional)</label>
+    <input id="rNote" type="text" placeholder="z. B. Rücken und Nacken" maxlength="120">
+    <div class="err" id="rErr"></div>
+    <div class="row"><button type="button" class="ghost" data-close>Abbrechen</button><button class="prim">Einlösen</button></div>
+  </form>
+</div>
+
+<div class="ov" id="admOv" role="dialog" aria-modal="true" aria-labelledby="admH">
+  <div class="card">
+    <h2 id="admH">Einstellungen</h2>
+    <label for="aStart">Kalender startet am</label>
+    <input id="aStart" type="date">
+    <label>Minuten pro Tag</label>
+    <div class="cfg h"><span>Monat</span><span>Art</span><span>Min</span><span>Max</span><span></span></div>
+    <div id="cfgList"></div>
+    <div class="row left"><button type="button" class="ghost" id="addM">Monat hinzufügen</button></div>
+    <p class="note">Monate ohne eigenen Eintrag nutzen „Standard“. Bei einem Bereich bekommt jeder Tag einen festen Zufallswert in 5-Minuten-Schritten. Schon geöffnete Türchen behalten ihre Minuten.</p>
+    <label for="aSim">Datum simulieren (nur auf diesem Gerät, zum Testen)</label>
+    <input id="aSim" type="date">
+    <div class="err" id="aErr"></div>
+    <div class="row"><button type="button" class="ghost" id="galBtn">Alle Fotos ansehen</button><button type="button" class="ghost" data-close>Abbrechen</button><button type="button" class="prim" id="aSave">Speichern</button></div>
+  </div>
+</div>
+
+<div class="ov" id="galOv" role="dialog" aria-modal="true" aria-labelledby="gH">
+  <div class="card wide">
+    <h2 id="gH">Alle Fotos</h2>
+    <p class="note">Gefällt dir ein Foto nicht, trag seinen Namen in images/ausschliessen.txt ein. Dann wird automatisch ein anderes geladen.</p>
+    <div class="gal" id="gal"></div>
+    <div class="row"><button class="prim" data-close>Schließen</button></div>
+  </div>
+</div>
+
+<script src="config.js"></script>
+<script src="vendor/supabase-2.119.2.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
