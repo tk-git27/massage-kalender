@@ -127,13 +127,55 @@ const close = o => { o.classList.remove('on'); if (o.id === 'doorOv') render(); 
 document.querySelectorAll('.ov').forEach(o => o.addEventListener('click', e => { if (e.target === o || e.target.closest('[data-close]')) close(o); }));
 document.addEventListener('keydown', e => { if (e.key === 'Escape') document.querySelectorAll('.ov.on').forEach(close); });
 
-function showDoor(k){
+function showDoor(k, fresh){
   const p = pictureFor(k), o = opened(k), d = parse(k);
   $('dPic').innerHTML = picHtml(p, true);
   $('dH').textContent = `${d.getDate()}. ${MN[d.getMonth()]}`;
   $('dMin').textContent = `+${o.minutes} Min Massage`;
   $('dClose').hidden = !admin; $('dClose').textContent = 'Türchen wieder schließen'; $('dClose').dataset.k = k; armed = false;
+  $('doorOv').classList.toggle('hiding', !!fresh);
   open('doorOv');
+  if (fresh) requestAnimationFrame(() => scratch($('dPic')));
+}
+
+/* Rubbelfeld: goldene Schicht über dem Foto, die man mit dem Finger frei rubbelt */
+function scratch(box){
+  const c = document.createElement('canvas'), r = box.getBoundingClientRect(), dpr = Math.min(devicePixelRatio || 1, 2);
+  c.className = 'scratch'; c.width = Math.round(r.width * dpr); c.height = Math.round(r.height * dpr);
+  c.setAttribute('aria-label', 'Rubbelfeld, zum Aufdecken wischen'); c.tabIndex = 0;
+  box.appendChild(c);
+  const x = c.getContext('2d', {willReadFrequently: true}), W = c.width, H = c.height;
+  const g = x.createLinearGradient(0, 0, W, H);
+  g.addColorStop(0, '#f7d774'); g.addColorStop(.45, '#e2b13c'); g.addColorStop(.55, '#f9e29a'); g.addColorStop(1, '#c9952a');
+  x.fillStyle = g; x.fillRect(0, 0, W, H);
+  x.fillStyle = '#ffffff55';
+  for (let i = 0; i < 70; i++){ const sx = (hash('s'+i) % W), sy = (hash('y'+i) % H), s = (2 + hash('r'+i) % 5) * dpr; x.beginPath(); x.arc(sx, sy, s, 0, 7); x.fill(); }
+  x.fillStyle = '#7a4f12'; x.textAlign = 'center'; x.textBaseline = 'middle';
+  x.font = `600 ${Math.round(W / 12)}px Fredoka, Nunito, sans-serif`; x.fillText('Rubbel mich frei', W/2, H/2);
+  x.font = `600 ${Math.round(W / 22)}px Nunito, sans-serif`; x.fillText('mit dem Finger wischen', W/2, H/2 + W/11);
+  x.globalCompositeOperation = 'destination-out'; x.lineCap = x.lineJoin = 'round'; x.lineWidth = Math.max(W, H) / 7;
+  let last = null, moves = 0, done = false;
+  const pt = e => { const b = c.getBoundingClientRect(); return [(e.clientX - b.left) * W / b.width, (e.clientY - b.top) * H / b.height]; };
+  const finish = () => {
+    if (done) return; done = true;
+    c.classList.add('gone'); $('doorOv').classList.remove('hiding');
+    setTimeout(() => c.remove(), 600);
+  };
+  const cleared = () => {
+    const data = x.getImageData(0, 0, W, H).data; let n = 0, t = 0;
+    for (let i = 3; i < data.length; i += 4 * 97){ t++; if (data[i] < 40) n++; }
+    return n / t;
+  };
+  c.addEventListener('pointerdown', e => { c.setPointerCapture(e.pointerId); last = pt(e); x.beginPath(); x.arc(last[0], last[1], x.lineWidth / 2, 0, 7); x.fill(); });
+  c.addEventListener('pointermove', e => {
+    if (!last || done) return; const p = pt(e);
+    x.beginPath(); x.moveTo(last[0], last[1]); x.lineTo(p[0], p[1]); x.stroke(); last = p;
+    if (++moves % 8 === 0 && cleared() > .5) finish();
+  });
+  const up = () => { last = null; if (!done && cleared() > .5) finish(); };
+  c.addEventListener('pointerup', up); c.addEventListener('pointercancel', up);
+  c.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') finish(); });
+  if (matchMedia('(prefers-reduced-motion:reduce)').matches) c.addEventListener('click', finish);
 }
 let armed = false;
 $('dClose').onclick = async () => {
@@ -143,14 +185,14 @@ $('dClose').onclick = async () => {
 let busy = false;
 $('grid').onclick = async e => {
   const b = e.target.closest('.door'); if (!b || b.classList.contains('locked') || busy) return;
-  const k = b.dataset.k;
-  if (!opened(k)){
+  const k = b.dataset.k, fresh = !opened(k);
+  if (fresh){
     busy = true;
     try { const m = minsOn(parse(k)); await api.openDoor(k, m); S = await api.load(); }
     catch(err){ busy = false; return fail(err); }
     busy = false;
   }
-  showDoor(k);
+  showDoor(k, fresh);
 };
 $('months').onclick = e => { const b = e.target.closest('[data-m]'); if (b){ sel = b.dataset.m; render(); } };
 let pending = null;
