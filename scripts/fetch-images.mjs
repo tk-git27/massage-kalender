@@ -9,9 +9,12 @@ const DIR = 'images/tiere';
 const UA = 'massage-kalender-image-fetcher/1.0 (private, non-commercial)';
 const QUERIES = {
   elch: ['moose calf', 'Alces alces calf', 'young moose', 'Alces alces portrait'],
-  kuh: ['calf portrait', 'cute calf cattle', 'Kalb', 'cow portrait face'],
+  kuh: ['calf portrait', 'Holstein calf', 'Highland cattle calf', 'Kalb Rind', 'calf cattle pasture', 'cow calf meadow'],
   hund: ['golden retriever puppy', 'golden retriever portrait', 'golden retriever dog']
 };
+const MUST = { elch: /moose|alces|elch|elk/i, kuh: /calf|calves|kalb|k\u00e4lber|cow|cattle|rind|vache|veau|heifer|hereford|holstein|highland/i, hund: /golden/i };
+const DENY = /chief|woman|women|girl|\bman\b|indian|LCCN|gospel|manuscript|still life|painting|watercolou?r|portrait of a|gaur|bison|buffalo|yak|elephant|whale|giraffe|seal|reindeer|caribou|statue|sculpture|toy|plush/i;
+const stem = t => t.replace(/^File:/, '').split(',')[0].replace(/\.[a-z]+$/i, '').replace(/[ _-]*(edit\d*|\(\d+\)|\d+)$/i, '').replace(/\s+\d+(,|$).*/, '').toLowerCase();
 const FREE = /^(cc0|cc[- ]zero|public domain|pd|cc by(-sa)? ?[0-9.]+)/i;
 const strip = s => String(s || '').replace(/<[^>]*>/g, '').replace(/\s+/g, ' ').trim();
 
@@ -23,6 +26,7 @@ for (const p of pool.filter(p => excluded.has(p.file) || excluded.has(p.title)))
 }
 pool = pool.filter(p => !excluded.has(p.file) && !excluded.has(p.title));
 const known = new Set(pool.map(p => p.title));
+const stems = new Set(pool.map(p => stem(p.title)));
 await mkdir(DIR, { recursive: true });
 
 async function api(params) {
@@ -50,6 +54,7 @@ for (const [animal, queries] of Object.entries(QUERIES)) {
       if (known.has(pg.title) || excluded.has(pg.title)) continue;
       if (ii.mime !== 'image/jpeg' || ii.width < 900 || ii.height < 600) continue;
       if (!FREE.test(license) || md.NonFree?.value === 'true') continue;
+      if (!MUST[animal].test(pg.title) || DENY.test(pg.title) || stems.has(stem(pg.title))) continue;
       if (/map|range|skull|carcass|hunt|meat|slaughter|diagram|stamp|logo|drawing|illustration|museum/i.test(pg.title)) continue;
       const file = `${animal}-${String(have + 1).padStart(2, '0')}-${Date.now().toString(36)}.jpg`;
       const img = await fetch(ii.thumburl, { headers: { 'User-Agent': UA } });
@@ -61,7 +66,7 @@ for (const [animal, queries] of Object.entries(QUERIES)) {
         license, licenseUrl: md.LicenseUrl?.value || '',
         source: ii.descriptionurl
       });
-      known.add(pg.title); have++;
+      known.add(pg.title); stems.add(stem(pg.title)); have++;
       console.log(animal, have, pg.title, license);
     }
   }

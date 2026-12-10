@@ -1,2 +1,23 @@
 # Ein Dateiname (z. B. hund-07.jpg) oder ein Commons-Titel pro Zeile.
 # Diese Fotos werden beim nächsten Lauf von "Tierfotos laden" ersetzt.
+elch-04-mxi4fwui.jpg
+elch-10-mxi4fx3l.jpg
+elch-11-mxi4fx56.jpg
+kuh-02-mxi4fyhh.jpg
+kuh-04-mxi4fyl8.jpg
+kuh-06-mxi4fyp4.jpg
+kuh-07-mxi4fyra.jpg
+kuh-09-mxi4fyts.jpg
+kuh-11-mxi4fyyo.jpg
+kuh-12-mxi4fyz3.jpg
+kuh-13-mxi4fz0n.jpg
+kuh-14-mxi4fz2x.jpg
+kuh-15-mxi4fz41.jpg
+kuh-16-mxi4fz5l.jpg
+kuh-17-mxi4fz7o.jpg
+kuh-18-mxi4fz9i.jpg
+kuh-19-mxi4fzay.jpg
+kuh-20-mxi4fzcw.jpg
+hund-05-mxi4fzz7.jpg
+hund-13-mxi4g06t.jpg
+hund-16-mxi4g0b4.jpg
