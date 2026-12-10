@@ -24,6 +24,7 @@ const api = DEMO ? {
   async isAdmin(){ return true; },
   async load(){ const s = ls.get('mk-demo') || {settings:DEFAULT_SETTINGS, openings:[], redemptions:[]}; return structuredClone(s); },
   async save(fn){ const s = await this.load(); fn(s); ls.set('mk-demo', s); },
+  async closeDoor(day){ await this.save(s => { s.openings = s.openings.filter(o => o.day !== day); }); },
   async openDoor(day, minutes){ await this.save(s => { if (!s.openings.some(o => o.day === day)) s.openings.push({day, minutes}); }); },
   async addRedemption(r){ await this.save(s => s.redemptions.push({...r, id: Date.now()})); },
   async deleteRedemption(id){ await this.save(s => { s.redemptions = s.redemptions.filter(x => x.id != id); }); },
@@ -42,6 +43,7 @@ const api = DEMO ? {
     const err = s.error || o.error || r.error; if (err) throw err;
     return { settings: {...DEFAULT_SETTINGS, ...(s.data?.data || {})}, openings: o.data, redemptions: r.data };
   },
+  async closeDoor(day){ const { error } = await db.from('openings').delete().eq('day', day); if (error) throw error; },
   async openDoor(day, minutes){ const { error } = await db.from('openings').insert({day, minutes}); if (error && error.code !== '23505') throw error; },
   async addRedemption(r){ const { error } = await db.from('redemptions').insert(r); if (error) throw error; },
   async deleteRedemption(id){ const { error } = await db.from('redemptions').delete().eq('id', id); if (error) throw error; },
@@ -119,7 +121,7 @@ function fail(e){ console.error(e); toast('Das hat nicht geklappt. Bitte nochmal
 function toast(t){ $('sHint').textContent = t; }
 
 /* ---------- Dialoge ---------- */
-const open = id => { $(id).classList.add('on'); setTimeout(() => $(id).querySelector('input,button')?.focus(), 30); };
+const open = id => { $(id).classList.add('on'); if (!matchMedia('(pointer:coarse)').matches) setTimeout(() => $(id).querySelector('input,button')?.focus(), 30); };
 const close = o => { o.classList.remove('on'); if (o.id === 'doorOv') render(); };
 document.querySelectorAll('.ov').forEach(o => o.addEventListener('click', e => { if (e.target === o || e.target.closest('[data-close]')) close(o); }));
 document.addEventListener('keydown', e => { if (e.key === 'Escape') document.querySelectorAll('.ov.on').forEach(close); });
@@ -130,8 +132,14 @@ function showDoor(k){
   $('dH').textContent = `${d.getDate()}. ${MN[d.getMonth()]}: ${LABEL[p.animal]}`;
   $('dMin').textContent = `+${o.minutes} Min Massage`;
   $('dCredit').innerHTML = p.img ? `Foto: ${esc(p.img.author)}, <a href="${esc(p.img.licenseUrl || p.img.source)}" target="_blank" rel="noopener">${esc(p.img.license)}</a>, <a href="${esc(p.img.source)}" target="_blank" rel="noopener">Wikimedia Commons</a>` : '';
+  $('dClose').hidden = !admin; $('dClose').textContent = 'Türchen wieder schließen'; $('dClose').dataset.k = k; armed = false;
   open('doorOv');
 }
+let armed = false;
+$('dClose').onclick = async () => {
+  if (!armed){ armed = true; $('dClose').textContent = 'Wirklich schließen? Minuten werden abgezogen'; return; }
+  try { await api.closeDoor($('dClose').dataset.k); $('doorOv').classList.remove('on'); await reload(); } catch(err){ fail(err); }
+};
 let busy = false;
 $('grid').onclick = async e => {
   const b = e.target.closest('.door'); if (!b || b.classList.contains('locked') || busy) return;
@@ -169,7 +177,7 @@ function cfgRow(mk, c){
   return `<div class="cfg" data-mk="${esc(mk)}">${std ? '<strong>Standard</strong>' : `<input type="month" value="${esc(mk)}" aria-label="Monat">`}
     <select aria-label="Art"><option value="fix"${c.mode === 'fix' ? ' selected' : ''}>fest</option><option value="range"${c.mode === 'range' ? ' selected' : ''}>Bereich</option></select>
     <input type="number" min="0" step="5" value="${esc(c.min)}" aria-label="Minuten min"><input type="number" min="0" step="5" value="${esc(c.max)}" aria-label="Minuten max"${c.mode === 'fix' ? ' disabled' : ''}>
-    ${std ? '<span></span>' : '<button type="button" aria-label="Monat entfernen">✕</button>'}</div>`;
+    ${std ? '<span></span>' : '<button type="button" aria-label="Monat entfernen">✕<span class="sm"> Monat entfernen</span></button>'}</div>`;
 }
 function fillAdm(){
   $('aStart').value = draft.start; $('aSim').value = ls.get('mk-sim') || ''; $('aErr').textContent = '';

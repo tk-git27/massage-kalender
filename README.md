@@ -40,4 +40,5 @@ Nur Admins (E-Mails in der Tabelle `admins`) sehen den Button „Einstellungen�
 - Minuten pro Tag: Standard und pro Monat entweder **fest** oder als **Bereich**.
   Im Bereich bekommt jeder Tag einen festen Zufallswert in 5-Minuten-Schritten.
   Die Minuten werden beim Öffnen festgeschrieben.
+- Türchen wieder schließen: geöffnetes Türchen antippen, dann „Türchen wieder schließen“. Die Minuten werden wieder abgezogen.
 - Datum simulieren (nur lokal zum Testen; die Datenbank lässt zukünftige Türchen trotzdem nicht zu)
