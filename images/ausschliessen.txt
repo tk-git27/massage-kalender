@@ -1,23 +1,15 @@
-# Ein Dateiname (z. B. hund-07.jpg) oder ein Commons-Titel pro Zeile.
+# Ein Dateiname (z. B. hund-07-xxxx.jpg) oder ein Commons-Titel (File:...) pro Zeile.
 # Diese Fotos werden beim nächsten Lauf von "Tierfotos laden" ersetzt.
-elch-04-mxi4fwui.jpg
-elch-10-mxi4fx3l.jpg
-elch-11-mxi4fx56.jpg
-kuh-02-mxi4fyhh.jpg
-kuh-04-mxi4fyl8.jpg
-kuh-06-mxi4fyp4.jpg
-kuh-07-mxi4fyra.jpg
-kuh-09-mxi4fyts.jpg
-kuh-11-mxi4fyyo.jpg
-kuh-12-mxi4fyz3.jpg
-kuh-13-mxi4fz0n.jpg
-kuh-14-mxi4fz2x.jpg
-kuh-15-mxi4fz41.jpg
-kuh-16-mxi4fz5l.jpg
-kuh-17-mxi4fz7o.jpg
-kuh-18-mxi4fz9i.jpg
-kuh-19-mxi4fzay.jpg
-kuh-20-mxi4fzcw.jpg
-hund-05-mxi4fzz7.jpg
-hund-13-mxi4g06t.jpg
-hund-16-mxi4g0b4.jpg
+# Dateinamen trägt die Action danach automatisch als Titel ein, damit das Foto nicht wiederkommt.
+File:Cow and calf moose in snow.jpg
+File:Denmark and Holstein. Published by W. Faden. Jany. 1,1819. Palmer sculp. (to accompany) Atlas minimus universalis, or (IA dr denmark-and-holstein-published-by-w-faden-jany-11819-palmer-sculp-t-13243042).jpg
+File:Golden Retriever Puppy Chew Challenge.jpg
+File:Golden Retriever pups newborn.jpg
+File:Golden retriever puppies 4 wk.jpg
+File:Hereford Calf Portrait, SC, Vic, 13.10.2007 edit2.jpg
+File:Hereford Calf Portrait, SC, Vic, 13.10.2007.jpg
+File:Moose & calf (2620393114).jpg
+File:Moose and calf in Anchorage, Alaska.jpg
+File:Peek-a-boo Moose Calf (48049355248).jpg
+File:Ryan Kuster with a calf (38975236745).jpg
+File:Two Guns White Calf Portrait.jpg

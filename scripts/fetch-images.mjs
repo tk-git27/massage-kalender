@@ -13,7 +13,7 @@ const QUERIES = {
   hund: ['golden retriever puppy', 'golden retriever portrait', 'golden retriever dog']
 };
 const MUST = { elch: /moose|alces|elch|elk/i, kuh: /calf|calves|kalb|k\u00e4lber|cow|cattle|rind|vache|veau|heifer|hereford|holstein|highland/i, hund: /golden/i };
-const DENY = /chief|woman|women|girl|\bman\b|indian|LCCN|gospel|manuscript|still life|painting|watercolou?r|portrait of a|gaur|bison|buffalo|yak|elephant|whale|giraffe|seal|reindeer|caribou|statue|sculpture|toy|plush/i;
+const DENY = /chief|woman|women|girl|\bman\b|indian|LCCN|gospel|manuscript|still life|painting|watercolou?r|portrait of a|two guns|kuster|denmark|\\bmap\\b|gaur|bison|buffalo|yak|elephant|whale|giraffe|seal|reindeer|caribou|statue|sculpture|toy|plush/i;
 const stem = t => t.replace(/^File:/, '').split(',')[0].replace(/\.[a-z]+$/i, '').replace(/[ _-]*(edit\d*|\(\d+\)|\d+)$/i, '').replace(/\s+\d+(,|$).*/, '').toLowerCase();
 const FREE = /^(cc0|cc[- ]zero|public domain|pd|cc by(-sa)? ?[0-9.]+)/i;
 const strip = s => String(s || '').replace(/<[^>]*>/g, '').replace(/\s+/g, ' ').trim();
@@ -24,7 +24,14 @@ let pool = JSON.parse(await readFile('images/tiere.json', 'utf8').catch(() => '[
 for (const p of pool.filter(p => excluded.has(p.file) || excluded.has(p.title))) {
   await unlink(`${DIR}/${p.file}`).catch(() => {});
 }
+const newTitles = pool.filter(p => excluded.has(p.file) && !excluded.has(p.title)).map(p => p.title);
 pool = pool.filter(p => !excluded.has(p.file) && !excluded.has(p.title));
+if (newTitles.length) {
+  // Dateinamen durch Titel ersetzen, damit dasselbe Foto beim nächsten Lauf nicht wiederkommt.
+  const lines = (await readFile('images/ausschliessen.txt', 'utf8')).split('\n').filter(l => !/^[a-z]+-\d+-[a-z0-9]+\.jpg$/.test(l.trim()));
+  await writeFile('images/ausschliessen.txt', [...lines.filter(Boolean), ...newTitles].join('\n') + '\n');
+  newTitles.forEach(t => excluded.add(t));
+}
 const known = new Set(pool.map(p => p.title));
 const stems = new Set(pool.map(p => stem(p.title)));
 await mkdir(DIR, { recursive: true });
