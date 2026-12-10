@@ -69,10 +69,9 @@ const LABEL = {elch:'Elch', kuh:'Kuh', hund:'Golden Retriever'};
 function seeded(list, seed){ return [...list].sort((a,b) => hash(seed+a.file) - hash(seed+b.file)); }
 function pictureFor(day){
   const n = Math.round((parse(day) - parse(S.settings.start)) / 864e5);
-  const idx = ((n % 3) + 3) % 3, animal = ANIMALS[(idx + hash(S.settings.seed)) % 3];
-  const list = seeded(pool.filter(p => p.animal === animal), S.settings.seed);
-  const img = list.length ? list[Math.floor(Math.abs(n)/3) % list.length] : null;
-  return {animal, img};
+  const list = seeded(pool, S.settings.seed);
+  const img = list.length ? list[((n % list.length) + list.length) % list.length] : null;
+  return {animal: img ? img.animal : 'elch', img};
 }
 const eyes = `<circle cx="50" cy="60" r="4.2" fill="#2b1d14"/><circle cx="70" cy="60" r="4.2" fill="#2b1d14"/><circle cx="51.4" cy="58.6" r="1.4" fill="#fff"/><circle cx="71.4" cy="58.6" r="1.4" fill="#fff"/><circle cx="42" cy="72" r="4.5" fill="#f08f9a" opacity=".6"/><circle cx="78" cy="72" r="4.5" fill="#f08f9a" opacity=".6"/>`;
 const DRAW = {
@@ -129,9 +128,8 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') document.que
 function showDoor(k){
   const p = pictureFor(k), o = opened(k), d = parse(k);
   $('dPic').innerHTML = picHtml(p, true);
-  $('dH').textContent = `${d.getDate()}. ${MN[d.getMonth()]}: ${LABEL[p.animal]}`;
+  $('dH').textContent = `${d.getDate()}. ${MN[d.getMonth()]}`;
   $('dMin').textContent = `+${o.minutes} Min Massage`;
-  $('dCredit').innerHTML = p.img ? `Foto: ${esc(p.img.author)}, <a href="${esc(p.img.licenseUrl || p.img.source)}" target="_blank" rel="noopener">${esc(p.img.license)}</a>, <a href="${esc(p.img.source)}" target="_blank" rel="noopener">Wikimedia Commons</a>` : '';
   $('dClose').hidden = !admin; $('dClose').textContent = 'Türchen wieder schließen'; $('dClose').dataset.k = k; armed = false;
   open('doorOv');
 }

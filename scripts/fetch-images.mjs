@@ -4,18 +4,18 @@
 // Vorhandene Fotos bleiben, ausgeschlossene werden ersetzt, fehlende ergänzt.
 import { readFile, writeFile, mkdir, unlink } from 'node:fs/promises';
 
-const PER_ANIMAL = Number(process.env.PER_ANIMAL || 20);
+const PER_ANIMAL = Number(process.env.PER_ANIMAL || 40);
 const DIR = 'images/tiere';
 const UA = 'massage-kalender-image-fetcher/1.0 (private, non-commercial)';
 const QUERIES = {
-  elch: ['moose calf', 'Alces alces calf', 'young moose', 'Alces alces portrait'],
-  kuh: ['calf portrait', 'Holstein calf', 'Highland cattle calf', 'Kalb Rind', 'calf cattle pasture', 'cow calf meadow'],
-  hund: ['golden retriever puppy', 'golden retriever portrait', 'golden retriever dog']
+  elch: ['moose forest', 'moose wilderness', 'moose calf', 'moose lake', 'moose meadow', 'bull moose', 'moose snow',
+         'moose national park', 'moose wildlife refuge', 'Alces alces', 'moose river', 'moose pond']
 };
 const MUST = { elch: /moose|alces|elch|elk/i, kuh: /calf|calves|kalb|k\u00e4lber|cow|cattle|rind|vache|veau|heifer|hereford|holstein|highland/i, hund: /golden/i };
-const DENY = /chief|woman|women|girl|\bman\b|indian|LCCN|gospel|manuscript|still life|painting|watercolou?r|portrait of a|two guns|kuster|denmark|\\bmap\\b|gaur|bison|buffalo|yak|elephant|whale|giraffe|seal|reindeer|caribou|statue|sculpture|toy|plush/i;
+const DENY = /chief|woman|women|girl|\bman\b|indian|LCCN|gospel|manuscript|still life|painting|watercolou?r|portrait of a|two guns|kuster|denmark|\bmap\b|gaur|bison|buffalo|yak|elephant|whale|giraffe|seal|reindeer|caribou|statue|sculpture|toy|plush|zoo|tiergarten|wildpark|enclosure|captive|road|street|highway|parking|town|city|downtown|house|yard|fence|car\b|truck|sign|crossing|airport|hunter|hunting|antler shed|mount\b|taxiderm|crash|dead/i;
 const stem = t => t.replace(/^File:/, '').split(',')[0].replace(/\.[a-z]+$/i, '').replace(/[ _-]*(edit\d*|\(\d+\)|\d+)$/i, '').replace(/\s+\d+(,|$).*/, '').toLowerCase();
-const FREE = /^(cc0|cc[- ]zero|public domain|pd|cc by(-sa)? ?[0-9.]+)/i;
+// Nur gemeinfreie Fotos: die brauchen keine Namensnennung.
+const FREE = /^(cc0|cc[- ]zero|public domain|pd\b)/i;
 const strip = s => String(s || '').replace(/<[^>]*>/g, '').replace(/\s+/g, ' ').trim();
 
 const excluded = new Set((await readFile('images/ausschliessen.txt', 'utf8').catch(() => ''))
