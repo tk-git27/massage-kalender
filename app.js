@@ -138,11 +138,11 @@ function showDoor(k, fresh){
   if (fresh) requestAnimationFrame(() => scratch($('dPic')));
 }
 
-/* Rubbelfeld: goldene Schicht über dem Foto, die man mit dem Finger frei rubbelt */
+/* Rubbelfeld: goldene Schicht über dem Foto, die sich automatisch frei rubbelt */
 function scratch(box){
   const c = document.createElement('canvas'), r = box.getBoundingClientRect(), dpr = Math.min(devicePixelRatio || 1, 2);
   c.className = 'scratch'; c.width = Math.round(r.width * dpr); c.height = Math.round(r.height * dpr);
-  c.setAttribute('aria-label', 'Rubbelfeld, zum Aufdecken wischen'); c.tabIndex = 0;
+  c.setAttribute('aria-hidden', 'true');
   box.appendChild(c);
   const x = c.getContext('2d', {willReadFrequently: true}), W = c.width, H = c.height;
   const g = x.createLinearGradient(0, 0, W, H);
@@ -151,31 +151,47 @@ function scratch(box){
   x.fillStyle = '#ffffff55';
   for (let i = 0; i < 70; i++){ const sx = (hash('s'+i) % W), sy = (hash('y'+i) % H), s = (2 + hash('r'+i) % 5) * dpr; x.beginPath(); x.arc(sx, sy, s, 0, 7); x.fill(); }
   x.fillStyle = '#7a4f12'; x.textAlign = 'center'; x.textBaseline = 'middle';
-  x.font = `600 ${Math.round(W / 12)}px Fredoka, Nunito, sans-serif`; x.fillText('Rubbel mich frei', W/2, H/2);
-  x.font = `600 ${Math.round(W / 22)}px Nunito, sans-serif`; x.fillText('mit dem Finger wischen', W/2, H/2 + W/11);
-  x.globalCompositeOperation = 'destination-out'; x.lineCap = x.lineJoin = 'round'; x.lineWidth = Math.max(W, H) / 7;
-  let last = null, moves = 0, done = false;
-  const pt = e => { const b = c.getBoundingClientRect(); return [(e.clientX - b.left) * W / b.width, (e.clientY - b.top) * H / b.height]; };
+  x.font = `600 ${Math.round(W / 12)}px Fredoka, Nunito, sans-serif`; x.fillText('Was steckt dahinter?', W/2, H/2);
+  x.globalCompositeOperation = 'destination-out'; x.lineCap = x.lineJoin = 'round'; x.lineWidth = Math.max(W, H) / 6;
+  let done = false;
+  const coin = document.createElement('i'); coin.className = 'coin'; box.appendChild(coin);
   const finish = () => {
     if (done) return; done = true;
-    c.classList.add('gone'); $('doorOv').classList.remove('hiding');
+    c.classList.add('gone'); coin.remove(); $('doorOv').classList.remove('hiding');
     setTimeout(() => c.remove(), 600);
   };
-  const cleared = () => {
-    const data = x.getImageData(0, 0, W, H).data; let n = 0, t = 0;
-    for (let i = 3; i < data.length; i += 4 * 97){ t++; if (data[i] < 40) n++; }
-    return n / t;
+  c.addEventListener('click', finish);
+  if (matchMedia('(prefers-reduced-motion:reduce)').matches) return setTimeout(finish, 400);
+  // Drei Varianten, wie eine unsichtbare Münze das Feld frei rubbelt (Koordinaten 0..1)
+  const pts = [];
+  const variant = Math.floor(Math.random() * 3);
+  if (variant === 0){ // Zickzack von oben nach unten
+    for (let r = 0; r <= 6; r++){ const y = .06 + r * .148; pts.push(r % 2 ? [1.05, y] : [-.05, y], r % 2 ? [-.05, y + .074] : [1.05, y + .074]); }
+  } else if (variant === 1){ // Spirale von innen nach außen
+    for (let t = 0; t <= 1; t += .01){ const a = t * Math.PI * 7, r = .04 + t * .72; pts.push([.5 + Math.cos(a) * r, .5 + Math.sin(a) * r * 1.1]); }
+  } else { // Diagonale Wischer
+    for (let k = 0; k <= 9; k++){ const d = -.2 + k * .26; pts.push(k % 2 ? [d + .9, -.1] : [d - .2, 1.1], k % 2 ? [d - .2, 1.1] : [d + .9, -.1]); }
+  }
+  const P = pts.map(([u, v]) => [u * W, v * H]), seg = [];
+  let total = 0; for (let i = 1; i < P.length; i++){ const l = Math.hypot(P[i][0]-P[i-1][0], P[i][1]-P[i-1][1]); seg.push(l); total += l; }
+  const D = 1900, wait = 450; let t0 = null, drawn = 0, idx = 1, acc = 0;
+  const step = ts => {
+    if (done) return; if (t0 === null) t0 = ts;
+    const p = Math.min(1, Math.max(0, (ts - t0 - wait) / D)), ease = p < .5 ? 2*p*p : 1 - (-2*p + 2)**2 / 2, target = ease * total;
+    x.beginPath();
+    let cur = null;
+    while (idx < P.length && drawn < target){
+      const a0 = P[idx-1], a1 = P[idx], l = seg[idx-1], from = (drawn - acc) / l, to = Math.min(1, (target - acc) / l);
+      const s0 = [a0[0] + (a1[0]-a0[0]) * from, a0[1] + (a1[1]-a0[1]) * from], s1 = [a0[0] + (a1[0]-a0[0]) * to, a0[1] + (a1[1]-a0[1]) * to];
+      x.moveTo(s0[0], s0[1]); x.lineTo(s1[0], s1[1]); cur = s1;
+      if (to >= 1){ acc += l; drawn = acc; idx++; } else drawn = target;
+    }
+    x.stroke();
+    if (cur){ coin.style.left = (cur[0] / W * 100) + '%'; coin.style.top = (cur[1] / H * 100) + '%'; coin.style.opacity = 1; }
+    if (p >= 1) return setTimeout(finish, 150);
+    requestAnimationFrame(step);
   };
-  c.addEventListener('pointerdown', e => { c.setPointerCapture(e.pointerId); last = pt(e); x.beginPath(); x.arc(last[0], last[1], x.lineWidth / 2, 0, 7); x.fill(); });
-  c.addEventListener('pointermove', e => {
-    if (!last || done) return; const p = pt(e);
-    x.beginPath(); x.moveTo(last[0], last[1]); x.lineTo(p[0], p[1]); x.stroke(); last = p;
-    if (++moves % 8 === 0 && cleared() > .5) finish();
-  });
-  const up = () => { last = null; if (!done && cleared() > .5) finish(); };
-  c.addEventListener('pointerup', up); c.addEventListener('pointercancel', up);
-  c.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') finish(); });
-  if (matchMedia('(prefers-reduced-motion:reduce)').matches) c.addEventListener('click', finish);
+  requestAnimationFrame(step);
 }
 let armed = false;
 $('dClose').onclick = async () => {
