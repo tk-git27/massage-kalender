@@ -8,14 +8,14 @@ const PER_ANIMAL = Number(process.env.PER_ANIMAL || 40);
 const DIR = 'images/tiere';
 const UA = 'massage-kalender-image-fetcher/1.0 (private, non-commercial)';
 const QUERIES = {
-  elch: ['moose forest', 'moose wilderness', 'moose calf', 'moose lake', 'moose meadow', 'bull moose', 'moose snow',
-         'moose national park', 'moose wildlife refuge', 'Alces alces', 'moose river', 'moose pond']
+  elch: ['moose calf', 'moose cow and calf', 'bull moose', 'moose in forest', 'moose wildlife refuge', 'moose grazing',
+         'moose wading', 'moose national park', 'moose in snow', 'Alces alces', 'Alces alces calf', 'moose portrait']
 };
 const MUST = { elch: /moose|alces|elch|elk/i, kuh: /calf|calves|kalb|k\u00e4lber|cow|cattle|rind|vache|veau|heifer|hereford|holstein|highland/i, hund: /golden/i };
-const DENY = /chief|woman|women|girl|\bman\b|indian|LCCN|gospel|manuscript|still life|painting|watercolou?r|portrait of a|two guns|kuster|denmark|\bmap\b|gaur|bison|buffalo|yak|elephant|whale|giraffe|seal|reindeer|caribou|statue|sculpture|toy|plush|zoo|tiergarten|wildpark|enclosure|captive|road|street|highway|parking|town|city|downtown|house|yard|fence|car\b|truck|sign|crossing|airport|hunter|hunting|antler shed|mount\b|taxiderm|crash|dead/i;
+const DENY = /chief|woman|women|girl|\bman\b|indian|LCCN|gospel|manuscript|still life|painting|watercolou?r|portrait of a|two guns|kuster|denmark|\bmap\b|gaur|bison|buffalo|yak|elephant|whale|giraffe|seal|reindeer|caribou|statue|sculpture|toy|plush|zoo|tiergarten|wildpark|enclosure|captive|road|street|highway|parking|town|city|downtown|house|yard|fence|car\b|truck|sign|crossing|airport|hunter|hunting|antler shed|mount\b|taxiderm|crash|dead|moose (creek|lake|flats|pass|jaw|head|mountain|factory|landing|river|meadow fire)|mushroom|landing strip|commisary|fire\b|biking|recreating|chase|brush|liljefors|google art|smithsonian|spires|sunset|dtmoose/i;
 const stem = t => t.replace(/^File:/, '').split(',')[0].replace(/\.[a-z]+$/i, '').replace(/[ _-]*(edit\d*|\(\d+\)|\d+)$/i, '').replace(/\s+\d+(,|$).*/, '').toLowerCase();
-// Nur gemeinfreie Fotos: die brauchen keine Namensnennung.
-const FREE = /^(cc0|cc[- ]zero|public domain|pd\b)/i;
+// Gemeinfreie Fotos zuerst (ohne Namensnennung), sonst CC BY / BY-SA mit dezenter Namensnennung.
+const FREE = /^(cc0|cc[- ]zero|public domain|pd\b|cc by(-sa)? ?[0-9.]+)/i;
 const strip = s => String(s || '').replace(/<[^>]*>/g, '').replace(/\s+/g, ' ').trim();
 
 const excluded = new Set((await readFile('images/ausschliessen.txt', 'utf8').catch(() => ''))

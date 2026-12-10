@@ -79,8 +79,10 @@ const DRAW = {
   kuh:`<path d="M40 42c-4-6-4-12 0-16M80 42c4-6 4-12 0-16" stroke="#e8d9b5" stroke-width="6" stroke-linecap="round" fill="none"/><ellipse cx="60" cy="62" rx="27" ry="28" fill="#fff" stroke="#e5ddd2" stroke-width="2"/><path d="M44 38q10-6 16 4q-4 10-14 8q-8-4-2-12zM74 58q8-4 10 6q-2 8-8 4q-6-4-2-10z" fill="#2d2a2a"/><ellipse cx="60" cy="82" rx="21" ry="14" fill="#f4b6bd"/><ellipse cx="52" cy="82" rx="3" ry="4" fill="#c06a76"/><ellipse cx="68" cy="82" rx="3" ry="4" fill="#c06a76"/>${eyes}`,
   hund:`<path d="M38 42C20 44 18 74 30 84c9-6 12-22 12-36z" fill="#c98a3d"/><path d="M82 42c18 2 20 32 8 42-9-6-12-22-12-36z" fill="#c98a3d"/><ellipse cx="60" cy="60" rx="25" ry="27" fill="#e7b36a"/><ellipse cx="60" cy="79" rx="16" ry="12" fill="#f3d29b"/><ellipse cx="62" cy="90" rx="4.5" ry="6" fill="#e8737f"/><path d="M53 80q7 7 14 0" stroke="#5a3a26" stroke-width="2" fill="none" stroke-linecap="round"/><ellipse cx="60" cy="73" rx="6.5" ry="4.8" fill="#2b1d14"/>${eyes}`
 };
+const needsCredit = img => img && !/^(cc0|cc[- ]zero|public domain|pd\b)/i.test(img.license);
 function picHtml(p, big){
-  if (p.img) return `<img src="images/tiere/${encodeURIComponent(p.img.file)}" alt="${esc(LABEL[p.animal])}" loading="lazy">`;
+  if (p.img) return `<img src="images/tiere/${encodeURIComponent(p.img.file)}" alt="${esc(LABEL[p.animal])}" loading="lazy">` +
+    (big && needsCredit(p.img) ? `<a class="cr" href="${esc(p.img.source)}" target="_blank" rel="noopener">${esc(p.img.author.slice(0, 40))} · ${esc(p.img.license)}</a>` : '');
   return `<svg viewBox="0 0 120 120" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect x="-40" width="200" height="120" fill="#f6d7dc"/>${DRAW[p.animal]}</svg>`;
 }
 
