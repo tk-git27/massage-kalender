@@ -20,7 +20,7 @@
 <div id="login" class="screen" hidden>
   <form id="loginForm" class="loginbox">
     <h1>Hallo, Prinzessin 👸🏼</h1>
-    <p>Hinter jedem Türchen wartet eine Massage.</p>
+    <p>Hinter jedem Türchen wartet eine kleine Überraschung.</p>
     <label for="lEmail">E-Mail</label>
     <input id="lEmail" type="email" autocomplete="username" required>
     <label for="lPw">Passwort</label>
@@ -47,6 +47,7 @@
     </section>
 
     <nav class="months" id="months" aria-label="Monat wählen"></nav>
+    <div class="past" id="past" hidden></div>
     <div class="mhead"><h2 id="mTitle"></h2><span id="mInfo"></span></div>
     <div class="grid" id="grid"></div>
 
@@ -107,6 +108,7 @@
   </div>
 </div>
 
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script src="config.js"></script>
 <script src="vendor/supabase-2.119.2.js"></script>
 <script src="app.js"></script>

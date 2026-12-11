@@ -51,7 +51,7 @@ const api = DEMO ? {
 };
 
 /* ---------- Minuten ---------- */
-let S = null, admin = false, pool = [], sel = null;
+let S = null, admin = false, pool = [], sel = null, pastOpen = false;
 const cfgFor = mk => S.settings.months[mk] || S.settings.std;
 function minsOn(d){
   const c = cfgFor(key(d).slice(0,7));
@@ -102,7 +102,12 @@ function render(){
   $('sHint').textContent = tk < start ? `Das erste Türchen öffnet sich am ${fmtDate(start)}.` : waiting ? `${waiting} ${waiting === 1 ? 'Türchen wartet' : 'Türchen warten'} noch auf dich` : 'Alle Türchen bis heute sind offen';
   $('sub').textContent = `Heute ist der ${fmtDate(tk)}. Minuten verfallen nie.`;
   const ms = monthList(); if (!sel || !ms.includes(sel)) sel = ms.includes(tk.slice(0,7)) ? tk.slice(0,7) : ms[0];
-  $('months').innerHTML = ms.length > 1 ? ms.map(m => `<button data-m="${m}" aria-pressed="${m === sel}">${MN[+m.slice(5)-1]} ${m.slice(0,4)}</button>`).join('') : '';
+  const cur = ms.includes(tk.slice(0,7)) ? tk.slice(0,7) : ms[ms.length-1], past = ms.filter(m => m < cur).reverse(), mName = m => `${MN[+m.slice(5)-1]} ${m.slice(0,4)}`;
+  const inPast = past.includes(sel);
+  $('months').innerHTML = (ms.includes(cur) ? `<button data-m="${cur}" aria-pressed="${sel === cur}">${mName(cur)}</button>` : '') +
+    (past.length ? `<button class="folder" id="folder" aria-expanded="${pastOpen}" aria-pressed="${inPast}">${inPast ? mName(sel) : 'Vergangene Monate'} <span aria-hidden="true">${pastOpen ? '▴' : '▾'}</span></button>` : '');
+  $('past').hidden = !pastOpen || !past.length;
+  $('past').innerHTML = past.map(m => `<button data-m="${m}" aria-pressed="${m === sel}">${mName(m)}</button>`).join('');
   const [y, mo] = sel.split('-').map(Number), c = cfgFor(sel);
   $('mTitle').textContent = `${MN[mo-1]} ${y}`;
   $('mInfo').textContent = c.mode === 'fix' ? `${c.min} Min pro Türchen` : `${Math.min(c.min,c.max)} bis ${Math.max(c.min,c.max)} Min pro Türchen`;
@@ -119,7 +124,7 @@ function daysOf(m){ const [y, mo] = m.split('-').map(Number), n = new Date(y, mo
 
 async function reload(){ S = await api.load(); render(); }
 function fail(e){ console.error(e); toast('Das hat nicht geklappt. Bitte nochmal versuchen.'); }
-function toast(t){ $('sHint').textContent = t; }
+let toastT; function toast(t){ const el = $('toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('on'), 4000); }
 
 /* ---------- Dialoge ---------- */
 const open = id => { $(id).classList.add('on'); if (!matchMedia('(pointer:coarse)').matches) setTimeout(() => $(id).querySelector('input,button')?.focus(), 30); };
@@ -194,7 +199,11 @@ $('grid').onclick = async e => {
   }
   showDoor(k, fresh);
 };
-$('months').onclick = e => { const b = e.target.closest('[data-m]'); if (b){ sel = b.dataset.m; render(); } };
+$('months').onclick = e => {
+  if (e.target.closest('#folder')){ pastOpen = !pastOpen; render(); return; }
+  const b = e.target.closest('[data-m]'); if (b){ sel = b.dataset.m; pastOpen = false; render(); }
+};
+$('past').onclick = e => { const b = e.target.closest('[data-m]'); if (b){ sel = b.dataset.m; pastOpen = false; render(); } };
 let pending = null;
 $('hist').onclick = async e => {
   const b = e.target.closest('[data-del]'); if (!b) return;

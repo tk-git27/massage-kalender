@@ -51,9 +51,12 @@ create policy "admin schreibt" on public.settings for insert to authenticated wi
 create policy "admin ändert" on public.settings for update to authenticated using (public.is_admin()) with check (public.is_admin());
 
 -- Türchen öffnen geht nur für heute oder frühere Tage (deutsche Zeit) und ab dem Startdatum.
+-- Admins dürfen zum Testen (simuliertes Datum) auch zukünftige Türchen öffnen.
 create policy "türchen öffnen" on public.openings for insert to authenticated with check (
-  day <= (now() at time zone 'Europe/Berlin')::date
-  and day >= coalesce((select (data ->> 'start')::date from public.settings where id = 1), '2026-12-25')
+  public.is_admin() or (
+    day <= (now() at time zone 'Europe/Berlin')::date
+    and day >= coalesce((select (data ->> 'start')::date from public.settings where id = 1), '2026-12-25')
+  )
 );
 -- Ein Türchen wieder schließen darf nur ein Admin (z. B. versehentlich geöffnet).
 create policy "türchen schließen" on public.openings for delete to authenticated using (public.is_admin());

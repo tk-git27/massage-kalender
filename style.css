@@ -105,3 +105,13 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 #doorOv.hiding .plus{opacity:0;transform:scale(.6)}
 #doorOv.hiding h2::after{content:" – rubbel frei!";font-weight:500;color:#7a6c60}
 @media(prefers-reduced-motion:reduce){.scratch,#doorOv .plus{transition:none}}
+
+.months{margin-bottom:8px}
+.months .folder{background:transparent;border:2px dashed var(--line);color:var(--ink)}
+.months .folder[aria-pressed=true]{background:var(--gold);color:var(--dink);border-style:solid;border-color:var(--gold)}
+.past{display:flex;flex-wrap:wrap;gap:8px;background:var(--bg2);border-radius:16px;padding:10px;margin-bottom:14px}
+.past button{background:transparent;color:var(--ink);border:2px solid var(--line);min-height:40px}
+.past button[aria-pressed=true]{background:var(--gold);color:var(--dink);border-color:var(--gold)}
+.mhead{margin-top:6px}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));translate:-50% 20px;background:var(--dink);color:#fff;padding:10px 16px;border-radius:14px;font-weight:800;font-size:14px;max-width:calc(100% - 32px);opacity:0;pointer-events:none;transition:opacity .25s,translate .25s;z-index:20}
+.toast.on{opacity:1;translate:-50% 0}
